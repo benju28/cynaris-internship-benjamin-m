@@ -1,0 +1,15 @@
+let
+    Source = Folder.Files("C:\Users\paula\Downloads\superstore_csvs"),
+    #"Filtered Hidden Files1" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File"}),
+    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"row_id", Int64.Type}, {"order_id", Int64.Type}, {"order_date", type date}, {"order_priority", type text}, {"order_quantity", Int64.Type}, {"sales", type number}, {"discount", type number}, {"ship_mode", type text}, {"profit", type number}, {"unit_price", type number}, {"shipping_cost", type number}, {"customer_name", type text}, {"province", type text}, {"region", type text}, {"customer_segment", type text}, {"product_category", type text}, {"product_sub_category", type text}, {"product_name", type text}, {"product_container", type text}, {"product_base_margin", type number}, {"ship_date", type date}}),
+    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","Prarie","Prairie",Replacer.ReplaceText,{"region"}),
+    #"Renamed Columns" = Table.RenameColumns(#"Replaced Value",{{"sales", "Revenue"}, {"profit", "Profit"}, {"region", "Region"}, {"product_category", "Product"}, {"order_date", "Order Date"}}),
+    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Year", each Date.Year([Order Date])),
+    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}}),
+    #"Added Custom1" = Table.AddColumn(#"Changed Type1", "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Order Date])))
+in
+    #"Added Custom1"
